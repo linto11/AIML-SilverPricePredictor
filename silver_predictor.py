@@ -128,6 +128,7 @@ def create_features(df):
     return data
 
 
+@st.cache_data(ttl=3600)
 def train_ml_models(df):
     """Train multiple ML models and return results with RMSE."""
     data = create_features(df)
@@ -141,10 +142,10 @@ def train_ml_models(df):
     X_test, y_test = test[feature_cols], test['Price']
 
     models = {
-        'XGBoost': XGBRegressor(n_estimators=500, max_depth=6, learning_rate=0.05,
+        'XGBoost': XGBRegressor(n_estimators=100, max_depth=5, learning_rate=0.1,
                                 subsample=0.8, colsample_bytree=0.8, random_state=42),
-        'Random Forest': RandomForestRegressor(n_estimators=300, max_depth=15, random_state=42, n_jobs=-1),
-        'Gradient Boosting': GradientBoostingRegressor(n_estimators=300, max_depth=5, learning_rate=0.05, random_state=42),
+        'Random Forest': RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42, n_jobs=-1),
+        'Gradient Boosting': GradientBoostingRegressor(n_estimators=100, max_depth=4, learning_rate=0.1, random_state=42),
         'Ridge Regression': Ridge(alpha=1.0),
     }
 
@@ -161,6 +162,7 @@ def train_ml_models(df):
     return results, test, feature_cols, data
 
 
+@st.cache_data(ttl=3600)
 def train_prophet(df):
     """Train Prophet model."""
     pdf = df.reset_index()
