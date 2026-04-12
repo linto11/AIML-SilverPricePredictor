@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silver Price Predictor | AI-Powered</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1FA99;</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+:root{--bg:#0a0a1a;--card:rgba(20,20,50,0.6);--border:rgba(255,255,255,0.08);--t1:#e8e8f0;--t2:#a0a0c0;
+--blue:#5b8def;--purple:#9b6dff;--cyan:#00d4ff;--green:#00e88f;--red:#ff4d6a;--gold:#ffd700;--silver:#c0c0c0;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--t1);min-height:100vh}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.hero-banner{background:linear-gradient(135deg,rgba(192,192,192,0.1),rgba(91,141,239,0.1),rgba(155,109,255,0.1));
+border:1px solid rgba(192,192,192,0.15);border-radius:20px;padding:32px 40px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+.hero-banner::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+background:radial-gradient(circle,rgba(192,192,192,0.05),transparent 70%);animation:shimmer 8s ease-in-out infinite}
+@keyframes shimmer{0%,100%{transform:translate(0,0)}50%{transform:translate(25%,25%)}}
+.hero-title{font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,#c0c0c0,#e8e8e8 50%,#a0a0a0);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;position:relative;z-index:1}
+.hero-subtitle{font-size:1rem;color:var(--t2);font-weight:400;position:relative;z-index:1}
+.glass-card{background:linear-gradient(135deg,rgba(20,20,50,0.8),rgba(30,30,60,0.6));backdrop-filter:blur(20px);
+border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 0 40px rgba(91,141,239,0.15);transition:transform .3s,box-shadow .3s}
+.glass-card:hover{transform:translateY(-2px);box-shadow:0 0 60px rgba(91,141,239,0.25)}
+.metric-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.metric-card{background:linear-gradient(135deg,rgba(20,20,50,0.8),rgba(30,30,60,0.6));backdrop-filter:blur(20px);
+border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:all .3s}
+.metric-card:hover{border-color:rgba(91,141,239,0.3);box-shadow:0 0 30px rgba(91,141,239,0.1)}
+.metric-value{font-size:1.5rem;font-weight:700;margin-bottom:3px}
+.metric-label{font-size:0.75rem;color:var(--t2);text-transform:uppercase;letter-spacing:1px}
+.silver-color{color:var(--silver)}.green-color{color:var(--green)}.red-color{color:var(--red)}
+.blue-color{color:var(--blue)}.purple-color{color:var(--purple)}.cyan-color{color:var(--cyan)}.gold-color{color:var(--gold)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:600;letter-spacing:.5px;margin:3px}
+.badge-green{background:rgba(0,232,143,0.15);color:var(--green);border:1px solid rgba(0,232,143,0.3)}
+.badge-red{background:rgba(255,77,106,0.15);color:var(--red);border:1px solid rgba(255,77,106,0.3)}
+.section-header{font-size:1.2rem;font-weight:700;color:var(--t1);margin-bottom:14px;padding-bottom:8px;
+border-bottom:2px solid;border-image:linear-gradient(135deg,#5b8def,#9b6dff) 1;display:flex;align-items:center;gap:10px}
+.rmse-box{background:linear-gradient(135deg,rgba(0,232,143,0.1),rgba(91,141,239,0.1));
+border:1px solid rgba(0,232,143,0.25);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.rmse-value{font-size:2.2rem;font-weight:800;color:var(--green);margin-bottom:2px}
+.rmse-label{font-size:0.85rem;color:var(--t2);text-transform:uppercase;letter-spacing:1.5px}
+.top-row{display:grid;grid-template-columns:1fr 3fr;gap:16px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--t2);padding:10px 24px;
+cursor:pointer;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:500;transition:all .3s}
+.tab-btn.active{background:linear-gradient(135deg,#5b8def,#9b6dff);color:white;border:none}
+.tab-btn:hover:not(.active){border-color:rgba(91,141,239,0.3)}
+.tab-content{display:none}.tab-content.active{display:block}
+.btn-primary{background:linear-gradient(135deg,#5b8def,#9b6dff);color:white;border:none;border-radius:12px;
+padding:14px 36px;font-weight:600;font-size:1rem;cursor:pointer;transition:all .3s;box-shadow:0 4px 20px rgba(91,141,239,0.3);font-family:'Inter',sans-serif}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(91,141,239,0.5)}
+.btn-primary:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.progress-bar{width:100%;height:6px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:linear-gradient(135deg,#5b8def,#9b6dff);border-radius:10px;transition:width .4s ease}
+.progress-text{font-size:.85rem;color:var(--t2);margin-bottom:8px}
+.model-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;font-size:.9rem}
+.model-table th{background:rgba(91,141,239,0.2);color:#e8e8f0;padding:12px 16px;text-align:center;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px}
+.model-table td{padding:10px 16px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04);font-weight:500;color:#a0a0c0}
+.model-table tr.best-row td{background:rgba(0,232,143,0.08);color:#00e88f;font-weight:700}
+.model-table td.model-name{text-align:left;color:#e8e8f0;font-weight:600}
+.perf-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;font-size:.85rem}
+.perf-table th{background:rgba(91,141,239,0.15);color:#e8e8f0;padding:10px 14px;text-align:center;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.perf-table td{padding:8px 14px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04);font-weight:500;transition:background .2s}
+.perf-table tr:hover td{background:rgba(91,141,239,0.05)}
+.perf-table td.year-cell{color:#e8e8f0;font-weight:700;text-align:left;background:rgba(255,255,255,0.02)}
+.perf-table td.positive{color:#00e88f;background:rgba(0,232,143,0.06)}
+.perf-table td.negative{color:#ff4d6a;background:rgba(255,77,106,0.06)}
+.perf-table td.neutral{color:#a0a0c0}
+.perf-table tr.avg-row td{background:rgba(91,141,239,0.08);font-weight:700;border-top:2px solid rgba(91,141,239,0.3)}
+.perf-table tr.predicted-row td{background:rgba(155,109,255,0.08);font-weight:700;border-top:2px solid rgba(155,109,255,0.3)}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.welcome-card{text-align:center;padding:50px 40px}
+.welcome-features{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:32px}
+.welcome-features .metric-card{min-width:160px}
+.footer{text-align:center;padding:24px 0 16px;color:#a0a0c0;font-size:.75rem;border-top:1px solid rgba(255,255,255,0.05);margin-top:24px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.animated{animation:fadeIn .6s ease-out}
+@media(max-width:768px){.top-row{grid-template-columns:1fr}.analysis-grid{grid-template-columns:1fr}
+.hero-title{font-size:1.8rem}.metric-container{grid-template-columns:repeat(2,1fr)}}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(91,141,239,0.3);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero-banner animated">
+    <div class="hero-title">&#x1FA99; Silver Price Predictor</div>
+    <div class="hero-subtitle">Multi-Model AI Forecast &middot; Exponential Smoothing &middot; Ridge &middot; Yahoo Finance &middot; 1-Year Prediction</div>
+  </div>
+
+  <div id="welcome" class="glass-card animated welcome-card">
+    <div style="font-size:4rem;margin-bottom:16px">&#x1FA99;</div>
+    <div style="font-size:1.5rem;font-weight:700;color:#e8e8f0;margin-bottom:12px">Ready to Predict Silver Prices?</div>
+    <div style="font-size:1rem;color:#a0a0c0;max-width:600px;margin:0 auto 24px">
+      Click <b style="color:#5b8def">Fetch Data &amp; Predict</b> to run multiple models, compare accuracy, and forecast 1 year ahead.</div>
+    <button class="btn-primary" onclick="runPrediction()" id="startBtn">&#x1F680; Fetch Data &amp; Predict</button>
+    <div class="welcome-features">
+      <div class="metric-card"><div style="font-size:2rem">&#x1F4E1;</div>
+        <div style="font-weight:600;color:#e8e8f0;margin-top:8px">Fetch Data</div>
+        <div style="font-size:.85rem;color:#a0a0c0">5 years &middot; Yahoo Finance</div></div>
+      <div class="metric-card"><div style="font-size:2rem">&#x1F9E0;</div>
+        <div style="font-weight:600;color:#e8e8f0;margin-top:8px">Multiple Models</div>
+        <div style="font-size:.85rem;color:#a0a0c0">EMA &middot; Ridge &middot; Momentum &middot; Ensemble</div></div>
+      <div class="metric-card"><div style="font-size:2rem">&#x1F3C6;</div>
+        <div style="font-weight:600;color:#e8e8f0;margin-top:8px">Best RMSE</div>
+        <div style="font-size:.85rem;color:#a0a0c0">Auto model selection</div></div>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none">
+    <div class="glass-card animated" style="text-align:center;padding:40px">
+      <div class="progress-text" id="progressText">&#x1F4E1; Fetching 5 years of silver data...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="top-row animated">
+      <div>
+        <div class="rmse-box">
+          <div class="rmse-value" id="bestRmse">-</div>
+          <div class="rmse-label">Best RMSE</div>
+          <div style="margin-top:10px;font-size:.8rem;color:#a0a0c0" id="bestModelLabel">-</div>
+        </div>
+      </div>
+      <div>
+        <div class="metric-container" id="metricsContainer"></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('forecast')">&#x1F4C8; Forecast</button>
+      <button class="tab-btn" onclick="switchTab('models')">&#x1F3C6; Model Comparison</button>
+      <button class="tab-btn" onclick="switchTab('yearly')">&#x1F4CA; Yearly Performance</button>
+      <button class="tab-btn" onclick="switchTab('analysis')">&#x1F50D; Analysis</button>
+    </div>
+
+    <div id="tab-forecast" class="tab-content active">
+      <div class="section-header">Silver Price &mdash; Historical &amp; 1-Year Forecast</div>
+      <div id="forecastChart"></div>
+    </div>
+    <div id="tab-models" class="tab-content">
+      <div class="section-header">&#x1F3C6; Model RMSE Comparison</div>
+      <div class="glass-card animated" id="modelTable"></div>
+      <div class="section-header" style="margin-top:20px">&#x1F4CA; RMSE by Model</div>
+      <div id="rmseBarChart"></div>
+    </div>
+    <div id="tab-yearly" class="tab-content">
+      <div class="section-header">Silver Price Performance: Annual Summary</div>
+      <div style="font-size:.85rem;color:#a0a0c0;margin-bottom:16px">
+        <span style="color:#00e88f">Green = Positive</span> &middot; <span style="color:#ff4d6a">Red = Negative</span> &middot; &#x1F52E; = Predicted</div>
+      <div class="glass-card animated" id="yearlyTable"></div>
+      <div id="yearlyBarChart"></div>
+    </div>
+    <div id="tab-analysis" class="tab-content">
+      <div class="analysis-grid">
+        <div>
+          <div class="section-header">&#x1F3AF; Actual vs Predicted (Test)</div>
+          <div id="scatterChart"></div>
+        </div>
+        <div>
+          <div class="section-header">&#x1F4C8; Test Set Over Time</div>
+          <div id="testTimeChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Built with &#x1F48E; Plotly &middot; Yahoo Finance &middot; Netlify<br>
+    <span style="color:rgba(255,255,255,0.3)">Silver Price Predictor v3.0 &mdash; For educational purposes only. Not financial advice.</span>
+  </div>
+</div>
+
+<script>
+const plotLayout = {
+  paper_bgcolor:'rgba(10,10,26,0)',plot_bgcolor:'rgba(10,10,26,0.5)',
+  font:{family:'Inter',color:'#e8e8f0'},margin:{l:60,r:30,t:30,b:40},
+  xaxis:{gridcolor:'rgba(255,255,255,0.05)'},
+  yaxis:{gridcolor:'rgba(255,255,255,0.05)'}
+};
+const plotConfig = {responsive:true,displayModeBar:false};
+
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',
+    b.textContent.toLowerCase().includes(name.substring(0,4))));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  window.dispatchEvent(new Event('resize'));
+}
+
+function setProgress(pct,text){
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=text;
+}
+
+// --- ML Models (client-side) ---
+function createFeatures(prices){
+  const lags=[1,2,3,5,7,10,14,21,30];
+  const windows=[3,5,7,14,21,30];
+  const maxLag=Math.max(...lags,...windows);
+  const features=[];const targets=[];
+  for(let i=maxLag;i<prices.length;i++){
+    const row=[];
+    for(const l of lags) row.push(prices[i-l]);
+    for(const w of windows){
+      const slice=prices.slice(i-w,i);
+      const mean=slice.reduce((a,b)=>a+b,0)/w;
+      row.push(mean);
+      const std=Math.sqrt(slice.reduce((a,b)=>a+(b-mean)**2,0)/w);
+      row.push(std);
+    }
+    row.push(prices[i]-prices[i-7]); // momentum 7
+    row.push(prices[i]-prices[i-14]); // momentum 14
+    row.push((prices[i]-prices[i-7])/prices[i-7]); // roc 7
+    row.push((prices[i]-prices[i-14])/prices[i-14]); // roc 14
+    features.push(row);
+    targets.push(prices[i]);
+  }
+  return {features,targets,startIdx:maxLag};
+}
+
+// Ridge regression via normal equations
+function ridgeRegression(X,y,alpha=1.0){
+  const n=X.length,p=X[0].length;
+  // Add bias column
+  const Xb=X.map(r=>[1,...r]);
+  const pp=p+1;
+  // X^T X + alpha I
+  const XtX=Array.from({length:pp},()=>new Float64Array(pp));
+  const Xty=new Float64Array(pp);
+  for(let i=0;i<n;i++){
+    for(let j=0;j<pp;j++){
+      Xty[j]+=Xb[i][j]*y[i];
+      for(let k=j;k<pp;k++){
+        XtX[j][k]+=Xb[i][j]*Xb[i][k];
+      }
+    }
+  }
+  for(let j=0;j<pp;j++){
+    for(let k=j+1;k<pp;k++) XtX[k][j]=XtX[j][k];
+    XtX[j][j]+=alpha;
+  }
+  // Solve via Gaussian elimination
+  const A=XtX.map((r,i)=>[...r,Xty[i]]);
+  for(let i=0;i<pp;i++){
+    let maxR=i;
+    for(let r=i+1;r<pp;r++) if(Math.abs(A[r][i])>Math.abs(A[maxR][i])) maxR=r;
+    [A[i],A[maxR]]=[A[maxR],A[i]];
+    if(Math.abs(A[i][i])<1e-12) continue;
+    for(let r=i+1;r<pp;r++){
+      const f=A[r][i]/A[i][i];
+      for(let c=i;c<=pp;c++) A[r][c]-=f*A[i][c];
+    }
+  }
+  const w=new Float64Array(pp);
+  for(let i=pp-1;i>=0;i--){
+    w[i]=A[i][pp];
+    for(let j=i+1;j<pp;j++) w[i]-=A[i][j]*w[j];
+    w[i]/=A[i][i];
+  }
+  return {weights:w,predict:(x)=>{let s=w[0];for(let i=0;i<x.length;i++)s+=w[i+1]*x[i];return s;}};
+}
+
+// Exponential Moving Average model
+function emaModel(prices,span){
+  const alpha=2/(span+1);
+  const ema=[prices[0]];
+  for(let i=1;i<prices.length;i++) ema.push(alpha*prices[i]+(1-alpha)*ema[i-1]);
+  return ema;
+}
+
+// Weighted Moving Average model
+function wmaPredict(prices,window){
+  const w=[];let ws=0;
+  for(let i=0;i<window;i++){w.push(i+1);ws+=i+1;}
+  const slice=prices.slice(-window);
+  return slice.reduce((s,v,i)=>s+v*w[i],0)/ws;
+}
+
+// Momentum-based model
+function momentumModel(prices,testStart){
+  const preds=[];
+  for(let i=testStart;i<prices.length;i++){
+    const mom7=prices[i-1]-prices[i-8];
+    const mom14=prices[i-1]-prices[i-15];
+    const avgMom=(mom7+mom14)/2;
+    preds.push(prices[i-1]+avgMom*0.1);
+  }
+  return preds;
+}
+
+function calcMetrics(actual,predicted){
+  const n=actual.length;
+  let se=0,ae=0,ape=0,yMean=0;
+  for(let i=0;i<n;i++){yMean+=actual[i];se+=(actual[i]-predicted[i])**2;ae+=Math.abs(actual[i]-predicted[i]);ape+=Math.abs((actual[i]-predicted[i])/actual[i]);}
+  yMean/=n;
+  let ssTot=0;for(let i=0;i<n;i++) ssTot+=(actual[i]-yMean)**2;
+  return {rmse:Math.sqrt(se/n),mae:ae/n,r2:1-se/ssTot,mape:ape/n*100};
+}
+
+function generateFuture(prices,model,days){
+  const p=[...prices];
+  const lags=[1,2,3,5,7,10,14,21,30];
+  const windows=[3,5,7,14,21,30];
+  const preds=[];
+  for(let d=0;d<days;d++){
+    const row=[];
+    const len=p.length;
+    for(const l of lags) row.push(p[len-l]);
+    for(const w of windows){
+      const slice=p.slice(len-w);
+      const mean=slice.reduce((a,b)=>a+b,0)/w;
+      row.push(mean);
+      row.push(Math.sqrt(slice.reduce((a,b)=>a+(b-mean)**2,0)/w));
+    }
+    row.push(p[len-1]-p[len-8]);
+    row.push(p[len-1]-p[len-15]);
+    row.push((p[len-1]-p[len-8])/p[len-8]);
+    row.push((p[len-1]-p[len-15])/p[len-15]);
+    const pred=model.predict(row);
+    preds.push(pred);
+    p.push(pred);
+  }
+  return preds;
+}
+
+async function runPrediction(){
+  const btn=document.getElementById('startBtn');
+  btn.disabled=true;
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('loading').style.display='block';
+
+  setProgress(5,'Fetching 5 years of silver data from Yahoo Finance...');
+
+  let data;
+  try{
+    const resp=await fetch('/api/silver-data?range=5y&interval=1d');
+    data=await resp.json();
+    if(data.error) throw new Error(data.error);
+  }catch(e){
+    setProgress(0,'Error fetching data: '+e.message);
+    btn.disabled=false;
+    return;
+  }
+
+  const prices=data.prices.map(d=>d.p);
+  const timestamps=data.prices.map(d=>new Date(d.t));
+
+  setProgress(30,'Training Ridge Regression model...');
+  await new Promise(r=>setTimeout(r,50));
+
+  // Build features and train
+  const {features,targets,startIdx}=createFeatures(prices);
+  const splitIdx=Math.floor(features.length*0.8);
+  const trainX=features.slice(0,splitIdx),trainY=targets.slice(0,splitIdx);
+  const testX=features.slice(splitIdx),testY=targets.slice(splitIdx);
+
+  // Model 1: Ridge Regression
+  const ridge=ridgeRegression(trainX,trainY,1.0);
+  const ridgePreds=testX.map(x=>ridge.predict(x));
+  const ridgeMetrics=calcMetrics(testY,ridgePreds);
+
+  setProgress(50,'Training EMA models...');
+  await new Promise(r=>setTimeout(r,50));
+
+  // Model 2: EMA-7 based
+  const testStartGlobal=startIdx+splitIdx;
+  const ema7=emaModel(prices,7);
+  const ema7Preds=[];
+  for(let i=testStartGlobal;i<prices.length;i++) ema7Preds.push(ema7[i-1]);
+  const ema7Metrics=calcMetrics(testY,ema7Preds);
+
+  // Model 3: EMA-21 based
+  const ema21=emaModel(prices,21);
+  const ema21Preds=[];
+  for(let i=testStartGlobal;i<prices.length;i++) ema21Preds.push(ema21[i-1]);
+  const ema21Metrics=calcMetrics(testY,ema21Preds);
+
+  setProgress(65,'Training Momentum model...');
+  await new Promise(r=>setTimeout(r,50));
+
+  // Model 4: Momentum
+  const momPreds=momentumModel(prices,testStartGlobal);
+  const momMetrics=calcMetrics(testY,momPreds);
+
+  // Model 5: Ensemble (Ridge + EMA7 avg)
+  const ensPreds=ridgePreds.map((v,i)=>(v+ema7Preds[i])/2);
+  const ensMetrics=calcMetrics(testY,ensPreds);
+
+  const allModels={
+    'Ridge Regression':{metrics:ridgeMetrics,preds:ridgePreds,predictFn:ridge},
+    'EMA-7':{metrics:ema7Metrics,preds:ema7Preds},
+    'EMA-21':{metrics:ema21Metrics,preds:ema21Preds},
+    'Momentum':{metrics:momMetrics,preds:momPreds},
+    'Ensemble (Ridge+EMA)':{metrics:ensMetrics,preds:ensPreds}
+  };
+
+  const bestName=Object.entries(allModels).sort((a,b)=>a[1].metrics.rmse-b[1].metrics.rmse)[0][0];
+  const bestMetrics=allModels[bestName].metrics;
+  const bestPreds=allModels[bestName].preds;
+
+  setProgress(80,'Generating 1-year forecast...');
+  await new Promise(r=>setTimeout(r,50));
+
+  // Generate future predictions with ridge (most capable of extrapolation)
+  const futurePreds=generateFuture(prices,ridge,252);
+  const lastDate=timestamps[timestamps.length-1];
+  const futureDates=[];
+  let d=new Date(lastDate);
+  for(let i=0;i<252;i++){
+    d=new Date(d.getTime()+86400000);
+    while(d.getDay()===0||d.getDay()===6) d=new Date(d.getTime()+86400000);
+    futureDates.push(new Date(d));
+  }
+
+  setProgress(95,'Building charts...');
+  await new Promise(r=>setTimeout(r,50));
+
+  // Render everything
+  document.getElementById('loading').style.display='none';
+  document.getElementById('results').style.display='block';
+
+  // Metrics
+  const currentPrice=prices[prices.length-1];
+  const predictedEnd=futurePreds[futurePreds.length-1];
+  const priceChange=predictedEnd-currentPrice;
+  const pctChange=(priceChange/currentPrice)*100;
+  const cc=priceChange>=0?'green-color':'red-color';
+  const cb=priceChange>=0?'badge-green':'badge-red';
+  const cs=priceChange>=0?'\u25B2':'\u25BC';
+
+  document.getElementById('bestRmse').textContent='$'+bestMetrics.rmse.toFixed(4);
+  document.getElementById('bestModelLabel').innerHTML=bestName+'<br>on 20% test set';
+
+  document.getElementById('metricsContainer').innerHTML=`
+    <div class="metric-card"><div class="metric-value silver-color">$${currentPrice.toFixed(2)}</div><div class="metric-label">Current</div></div>
+    <div class="metric-card"><div class="metric-value ${cc}">$${predictedEnd.toFixed(2)}</div><div class="metric-label">Predicted (1Y)</div>
+      <span class="${cb} badge">${cs} ${Math.abs(pctChange).toFixed(1)}%</span></div>
+    <div class="metric-card"><div class="metric-value cyan-color">$${Math.max(...prices).toFixed(2)}</div><div class="metric-label">5Y High</div></div>
+    <div class="metric-card"><div class="metric-value purple-color">$${Math.min(...prices).toFixed(2)}</div><div class="metric-label">5Y Low</div></div>
+    <div class="metric-card"><div class="metric-value blue-color">$${bestMetrics.mae.toFixed(4)}</div><div class="metric-label">MAE</div></div>
+    <div class="metric-card"><div class="metric-value gold-color">${bestMetrics.r2.toFixed(4)}</div><div class="metric-label">R\u00B2 Score</div></div>`;
+
+  // Forecast chart
+  const testDates=timestamps.slice(testStartGlobal);
+  Plotly.newPlot('forecastChart',[
+    {x:timestamps,y:prices,name:'Actual Price',line:{color:'#c0c0c0',width:2},hovertemplate:'<b>%{x|%b %d, %Y}</b><br>$%{y:.2f}<extra>Actual</extra>'},
+    {x:testDates,y:bestPreds,name:bestName+' (Test)',line:{color:'#5b8def',width:2,dash:'dot'},hovertemplate:'<b>%{x|%b %d, %Y}</b><br>$%{y:.2f}<extra>Test</extra>'},
+    {x:futureDates,y:futurePreds,name:'Forecast (1Y)',line:{color:'#00e88f',width:2.5},hovertemplate:'<b>%{x|%b %d, %Y}</b><br>$%{y:.2f}<extra>Forecast</extra>'}
+  ],{...plotLayout,height:520,
+    shapes:[{type:'line',x0:lastDate,x1:lastDate,y0:0,y1:1,yref:'paper',line:{color:'rgba(155,109,255,0.6)',width:1.5,dash:'dash'}}],
+    annotations:[{x:lastDate,y:1.05,yref:'paper',text:'Forecast Starts \u2192',showarrow:false,font:{color:'#9b6dff',size:12}}],
+    xaxis:{...plotLayout.xaxis,rangeslider:{visible:true,bgcolor:'rgba(20,20,50,0.3)'},
+      rangeselector:{buttons:[{count:3,label:'3M',step:'month',stepmode:'backward'},{count:6,label:'6M',step:'month',stepmode:'backward'},
+        {count:1,label:'1Y',step:'year',stepmode:'backward'},{step:'all',label:'All'}],
+        bgcolor:'rgba(20,20,50,0.8)',activecolor:'#5b8def',font:{color:'#e8e8f0'}}},
+    yaxis:{...plotLayout.yaxis,title:'Price (USD)',tickprefix:'$'},
+    legend:{bgcolor:'rgba(20,20,50,0.8)',bordercolor:'rgba(255,255,255,0.08)',orientation:'h',yanchor:'bottom',y:1.02,xanchor:'center',x:0.5},
+    hovermode:'x unified'},plotConfig);
+
+  // Model comparison table
+  const sorted=Object.entries(allModels).sort((a,b)=>a[1].metrics.rmse-b[1].metrics.rmse);
+  let tableHtml='<table class="model-table"><thead><tr><th style="text-align:left">Model</th><th>RMSE ($)</th><th>MAE ($)</th><th>R\u00B2</th><th>MAPE</th></tr></thead><tbody>';
+  for(const [name,{metrics}] of sorted){
+    const isBest=name===bestName;
+    tableHtml+=`<tr class="${isBest?'best-row':''}"><td class="model-name">${name}${isBest?' \u2B50':''}</td>
+      <td>$${metrics.rmse.toFixed(4)}</td><td>$${metrics.mae.toFixed(4)}</td><td>${metrics.r2.toFixed(4)}</td><td>${metrics.mape.toFixed(2)}%</td></tr>`;
+  }
+  tableHtml+='</tbody></table>';
+  document.getElementById('modelTable').innerHTML=tableHtml;
+
+  // RMSE bar chart
+  const names=sorted.map(s=>s[0]),rmses=sorted.map(s=>s[1].metrics.rmse);
+  const barColors=names.map(n=>n===bestName?'#00e88f':'#5b8def');
+  Plotly.newPlot('rmseBarChart',[{x:names,y:rmses,type:'bar',marker:{color:barColors,cornerradius:5},
+    text:rmses.map(r=>'$'+r.toFixed(4)),textposition:'outside',textfont:{size:12,color:'#e8e8f0'},
+    hovertemplate:'<b>%{x}</b><br>RMSE: $%{y:.4f}<extra></extra>'}],
+    {...plotLayout,height:350,yaxis:{...plotLayout.yaxis,title:'RMSE ($)',tickprefix:'$'}},plotConfig);
+
+  // Yearly performance table
+  const yearlyStats=buildYearlyStats(prices,timestamps,futureDates,futurePreds);
+  document.getElementById('yearlyTable').innerHTML=genPerfHtml(yearlyStats);
+
+  // Yearly bar chart
+  Plotly.newPlot('yearlyBarChart',[{x:yearlyStats.map(s=>s.year),y:yearlyStats.map(s=>s.pctChange),type:'bar',
+    marker:{color:yearlyStats.map(s=>s.pctChange>=0?'#00e88f':'#ff4d6a'),
+      line:{color:yearlyStats.map(s=>s.predicted?'rgba(155,109,255,0.5)':'rgba(0,0,0,0)'),width:2},cornerradius:5},
+    text:yearlyStats.map(s=>(s.pctChange>=0?'+':'')+s.pctChange.toFixed(1)+'%'),textposition:'outside',textfont:{size:11,color:'#e8e8f0'}}],
+    {...plotLayout,height:350,showlegend:false,yaxis:{...plotLayout.yaxis,title:'% Change',zeroline:true,zerolinecolor:'rgba(255,255,255,0.15)'}},plotConfig);
+
+  // Scatter plot
+  Plotly.newPlot('scatterChart',[
+    {x:testY,y:bestPreds,mode:'markers',marker:{color:'#5b8def',size:5,opacity:0.6},name:'Points'},
+    {x:[Math.min(...testY),Math.max(...testY)],y:[Math.min(...testY),Math.max(...testY)],mode:'lines',line:{color:'#00e88f',width:2,dash:'dash'},name:'Perfect'}
+  ],{...plotLayout,height:400,xaxis:{...plotLayout.xaxis,title:'Actual ($)',tickprefix:'$'},yaxis:{...plotLayout.yaxis,title:'Predicted ($)',tickprefix:'$'}},plotConfig);
+
+  // Test over time
+  Plotly.newPlot('testTimeChart',[
+    {x:testDates,y:testY,name:'Actual',line:{color:'#c0c0c0',width:2}},
+    {x:testDates,y:bestPreds,name:'Predicted',line:{color:'#5b8def',width:2,dash:'dot'}}
+  ],{...plotLayout,height:400,yaxis:{...plotLayout.yaxis,title:'Price ($)',tickprefix:'$'},
+    legend:{bgcolor:'rgba(20,20,50,0.8)',orientation:'h',yanchor:'bottom',y:1.02,xanchor:'center',x:0.5}},plotConfig);
+
+  setProgress(100,'Complete!');
+}
+
+function buildYearlyStats(prices,timestamps,futureDates,futurePreds){
+  const byYear={};
+  for(let i=0;i<prices.length;i++){
+    const y=timestamps[i].getFullYear();
+    if(!byYear[y]) byYear[y]={prices:[],predicted:false};
+    byYear[y].prices.push(prices[i]);
+  }
+  for(let i=0;i<futurePreds.length;i++){
+    const y=futureDates[i].getFullYear();
+    const key=y+' (Forecast)';
+    if(!byYear[key]) byYear[key]={prices:[],predicted:true};
+    byYear[key].prices.push(futurePreds[i]);
+  }
+  const stats=[];
+  for(const [year,d] of Object.entries(byYear)){
+    if(d.prices.length<5) continue;
+    const o=d.prices[0],c=d.prices[d.prices.length-1],h=Math.max(...d.prices),l=Math.min(...d.prices);
+    const a=d.prices.reduce((a,b)=>a+b,0)/d.prices.length;
+    stats.push({year,open:o,close:c,high:h,low:l,avg:a,pctChange:((c-o)/o)*100,predicted:d.predicted});
+  }
+  return stats;
+}
+
+function genPerfHtml(stats){
+  const hist=stats.filter(s=>!s.predicted);
+  const avgChg=hist.reduce((a,s)=>a+s.pctChange,0)/hist.length;
+  let rows='';
+  for(const s of stats){
+    const pc=s.pctChange>=0?'positive':'negative';
+    const sym=s.pctChange>=0?'+':'';
+    const rc=s.predicted?'predicted-row':'';
+    rows+=`<tr class="${rc}"><td class="year-cell">${s.predicted?'\uD83D\uDD2E ':''} ${s.year}</td>
+      <td class="neutral">$${s.open.toFixed(2)}</td><td class="neutral">$${s.close.toFixed(2)}</td>
+      <td class="neutral">$${s.high.toFixed(2)}</td><td class="neutral">$${s.low.toFixed(2)}</td>
+      <td class="neutral">$${s.avg.toFixed(2)}</td><td class="${pc}">${sym}${s.pctChange.toFixed(1)}%</td></tr>`;
+  }
+  const apc=avgChg>=0?'positive':'negative';
+  const asym=avgChg>=0?'+':'';
+  rows+=`<tr class="avg-row"><td class="year-cell">\uD83D\uDCCA Avg</td><td class="neutral">\u2014</td><td class="neutral">\u2014</td>
+    <td class="neutral">\u2014</td><td class="neutral">\u2014</td><td class="neutral">\u2014</td><td class="${apc}">${asym}${avgChg.toFixed(1)}%</td></tr>`;
+  return `<table class="perf-table"><thead><tr><th style="text-align:left">Year</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Avg</th><th>% Change</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+</script>
+</body>
+</html>
